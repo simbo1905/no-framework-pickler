@@ -11,13 +11,24 @@ name: Java CI with Maven
 on:
   push:
     branches: [ "main" ]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
   pull_request:
     branches: [ "main" ]
+
+# Cancel superseded runs of the same workflow on the same ref so a rapidly
+# updated branch cannot bill several full Maven builds at once.
+concurrency:
+  group: maven-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
 
     runs-on: ubuntu-latest
+
+    timeout-minutes: 20
 
     steps:
       - uses: actions/checkout@v4
