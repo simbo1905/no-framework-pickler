@@ -1,0 +1,100 @@
+name: Release on Tag
+
+on:
+  push:
+    tags:
+      - 'release/[0-9]*.[0-9]*.[0-9]*'
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Java, Central creds and GPG
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          server-id: central
+          # setup-java expects ENVIRONMENT VARIABLE NAMES here, not values;
+          # the values are provided via the env block below.
+          server-username: CENTRAL_USERNAME
+          server-password: CENTRAL_PASSWORD
+          gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
+          gpg-passphrase: GPG_PASSPHRASE
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+
+      - name: Extract version from tag
+        id: version
+        run: echo "version=${GITHUB_REF_NAME#release/}" >> "$GITHUB_OUTPUT"
+
+      - name: Fail if tag version does not match pom version
+        run: |
+          POM="$(mvn -q -B -ntp help:evaluate -Dexpression=project.version -DforceStdout)"
+          if [ "$POM" != "${{ steps.version.outputs.version }}" ]; then
+            echo "Tag is ${{ steps.version.outputs.version }} but pom.xml is $POM" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+      - name: Create GitHub Release with notes
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          generate_release_notes: true
+          body: |
+            ## Maven Central
+
+            ```xml
+            <dependency>
+              <groupId>io.github.simbo1905</groupId>
+              <artifactId>no-framework-pickler</artifactId>
+              <version>${{ steps.version.outputs.version }}</version>
+            </dependency>
+            ```
+
+            [`io.github.simbo1905:no-framework-pickler:${{ steps.version.outputs.version }}`](https://central.sonatype.com/artifact/io.github.simbo1905/no-framework-pickler/${{ steps.version.outputs.version }})
+
+      - name: Build and Deploy to Central (release profile)
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+        run: |
+          KN="${{ secrets.GPG_KEYNAME }}"
+          EXTRA=""
+          if [ -n "$KN" ]; then EXTRA="-Dgpg.keyname=$KN"; fi
+          if mvn -B -ntp -P release \
+            -Dgpg.passphrase="${{ secrets.GPG_PASSPHRASE }}" \
+            $EXTRA \
+            clean deploy; then
+            echo "Central deploy succeeded (fresh publish)." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            # Maven Central versions are immutable; if this version is already
+            # live (e.g. after a re-tag) a duplicate publish is success.
+            V="${{ steps.version.outputs.version }}"
+            if curl -fsSL -o /dev/null \
+                "https://repo1.maven.org/maven2/io/github/simbo1905/no-framework-pickler/${V}/no-framework-pickler-${V}.pom"; then
+              echo "Artifacts for ${V} are already live on Maven Central; treating duplicate-publish as success." | tee -a "$GITHUB_STEP_SUMMARY"
+            else
+              echo "Central deploy failed and artifacts for ${V} are NOT live on Maven Central." | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+          fi
