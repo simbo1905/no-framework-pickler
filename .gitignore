@@ -25,3 +25,5 @@ benchmark/regression-test-*.png
 .env
 repomix-output.md
 technical_paper_extracted/
+
+.tmp/

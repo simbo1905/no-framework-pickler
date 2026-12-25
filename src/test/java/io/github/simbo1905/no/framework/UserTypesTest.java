@@ -8,6 +8,13 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.nio.ByteBuffer;
+import java.util.Optional;
+import java.util.Arrays;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -171,4 +178,223 @@ public class UserTypesTest {
     // Test basic functionality (even though we can't serialize circular refs)
     assertThat(pickler.maxSizeOf(updatedNodeA)).isGreaterThan(0);
   }
+
+  /// A sealed interface can be the root type of a pickler. There is no top-level List or array pickler,
+  /// so a collection of sealed things is framed by writing the count then delegating each element to
+  /// the one Pickler<Bird> which dispatches on the concrete record's type signature.
+  @Test
+  void testListOfSealedInterfaceRoot() {
+    List<Bird> animals = List.of(
+        new Robin("Fido"),
+        new BigBird("Big Bird", 2)
+    );
+
+    Pickler<Bird> pickler = Pickler.forClass(Bird.class);
+
+    // size: a count prefix + each element's pessimistic maximum size
+    int size = Integer.BYTES + animals.stream().mapToInt(pickler::maxSizeOf).sum();
+    ByteBuffer buffer = ByteBuffer.allocate(size);
+
+    // write the count ourselves; the pickler handles one element at a time
+    buffer.putInt(animals.size());
+    animals.forEach(animal -> pickler.serialize(buffer, animal));
+    buffer.flip();
+
+    // read the count back then each element arrives as the interface type - no casts
+    int count = buffer.getInt();
+    List<Bird> roundTripped = IntStream.range(0, count)
+        .mapToObj(i -> pickler.deserialize(buffer))
+        .toList();
+
+    assertThat(roundTripped).containsExactlyElementsOf(animals);
+
+    // exhaustive pattern match straight back into the concrete records
+    List<String> described = roundTripped.stream().map(animal -> switch (animal) {
+      case BigBird(String name, int wingspan) -> name + " wingspan=" + wingspan;
+      case Robin(String name) -> name + " robin";
+    }).toList();
+    assertThat(described).containsExactly("Fido robin", "Big Bird wingspan=2");
+  }
+
+  /// The same framing works when the sealed hierarchy mixes records and an enum: the one Pickler<Species>
+  /// dispatches to an EnumSerde or a RecordSerde depending on the concrete type signature on the wire.
+  @Test
+  void testListOfSealedInterfaceMixingRecordAndEnum() {
+    List<Species> things = List.of(
+        new Predator("Eagle", 2.1),
+        Flightless.PENGUIN,
+        new Predator("Alicorn", 9.9),
+        Flightless.OSTRICH
+    );
+
+    Pickler<Species> pickler = Pickler.forClass(Species.class);
+
+    int size = Integer.BYTES + things.stream().mapToInt(pickler::maxSizeOf).sum();
+    ByteBuffer buffer = ByteBuffer.allocate(size);
+
+    buffer.putInt(things.size());
+    things.forEach(thing -> pickler.serialize(buffer, thing));
+    buffer.flip();
+
+    int count = buffer.getInt();
+    List<Species> roundTripped = IntStream.range(0, count)
+        .mapToObj(i -> pickler.deserialize(buffer))
+        .toList();
+
+    assertThat(roundTripped).containsExactlyElementsOf(things);
+
+    // exhaustive pattern match: record pattern and enum constant in the same switch
+    List<String> described = roundTripped.stream().map(thing -> switch (thing) {
+        case Predator(String name, double wingspan) -> name + " wingspan=" + wingspan;
+        case Flightless.PENGUIN -> "penguin";
+        case Flightless.OSTRICH -> "ostrich";
+    }).toList();
+    assertThat(described).containsExactly("Eagle wingspan=2.1", "penguin", "Alicorn wingspan=9.9", "ostrich");
+  }
+
+  public sealed interface Species permits Predator, Flightless {}
+  public record Predator(String name, double wingspan) implements Species {}
+  public enum Flightless implements Species { PENGUIN, OSTRICH }
+
+  /// Same framing again, but the record leaf carries a UUID component supplied by a SerdeHandler.
+  /// The custom handler list is passed to forClass and reached through the sealed dispatch for each element.
+  @Test
+  void testListOfSealedInterfaceWithCustomHandler() {
+    List<TaggedAnimal> animals = List.of(
+        new TaggedPredator(UUID.fromString("00000000-0000-0000-0000-000000000001"), "Eagle"),
+        TaggedFlightless.PENGUIN,
+        new TaggedPredator(UUID.fromString("ffffffff-ffff-ffff-ffff-ffffffffffff"), "Alicorn")
+    );
+
+    // UUID is not a record so it needs a handler: two longs on the wire, fixed 16 bytes
+    final SerdeHandler uuidHandler = SerdeHandler.forClass(
+        UUID.class,
+        100, // unique positive marker
+        obj -> 2 * Long.BYTES,
+        (buffer, obj) -> {
+          UUID id = (UUID) obj;
+          buffer.putLong(id.getMostSignificantBits());
+          buffer.putLong(id.getLeastSignificantBits());
+        },
+        buffer -> new UUID(buffer.getLong(), buffer.getLong())
+    );
+
+    Pickler<TaggedAnimal> pickler = Pickler.forClass(TaggedAnimal.class, Map.of(), List.of(uuidHandler));
+
+    int size = Integer.BYTES + animals.stream().mapToInt(pickler::maxSizeOf).sum();
+    ByteBuffer buffer = ByteBuffer.allocate(size);
+
+    buffer.putInt(animals.size());
+    animals.forEach(animal -> pickler.serialize(buffer, animal));
+    buffer.flip();
+
+    int count = buffer.getInt();
+    List<TaggedAnimal> roundTripped = IntStream.range(0, count)
+        .mapToObj(i -> pickler.deserialize(buffer))
+        .toList();
+
+    assertThat(roundTripped).containsExactlyElementsOf(animals);
+
+    // the UUID survives the trip and the record/enum switch stays exhaustive with no casts
+    List<String> described = roundTripped.stream().map(animal -> switch (animal) {
+        case TaggedPredator(UUID id, String name) -> name + " id=" + id;
+        case TaggedFlightless.PENGUIN -> "penguin";
+        case TaggedFlightless.OSTRICH -> "ostrich";
+    }).toList();
+    assertThat(described).containsExactly(
+        "Eagle id=00000000-0000-0000-0000-000000000001",
+        "penguin",
+        "Alicorn id=ffffffff-ffff-ffff-ffff-ffffffffffff"
+    );
+  }
+
+  public sealed interface TaggedAnimal permits TaggedPredator, TaggedFlightless {}
+  public record TaggedPredator(UUID id, String name) implements TaggedAnimal {}
+  public enum TaggedFlightless implements TaggedAnimal { PENGUIN, OSTRICH }
+
+  /// A sealed hierarchy that mixes a plain record and a record with two components
+  public sealed interface Bird permits Robin, BigBird {}
+  public record Robin(String name) implements Bird {}
+  public record BigBird(String name, int wingspan) implements Bird {}
+
+  /// The README example: a list of records whose third component is itself a small union
+  /// "a bird, or one of the reasons nothing was seen". The root is the plain Report record.
+  @Test
+  void testListOfRecordsWithUnionComponent() {
+    List<Report> log = List.of(
+        new Report("Kew", LocalDate.of(2025, 1, 6), new Seen(Waterfowl.ROBIN)),
+        new Report("Kew", LocalDate.of(2025, 1, 6), Outcome.TOO_FAR),
+        new Report("Richmond", LocalDate.of(2025, 1, 6), new Seen(Waterfowl.SWAN)));
+
+    Pickler<Report> pickler = Pickler.forClass(Report.class);
+
+    ByteBuffer buffer = ByteBuffer.allocate(Integer.BYTES + log.stream().mapToInt(pickler::maxSizeOf).sum());
+    buffer.putInt(log.size());
+    log.forEach(report -> pickler.serialize(buffer, report));
+    buffer.flip();
+
+    Report[] roundTripped = IntStream.range(0, buffer.getInt())
+        .mapToObj(i -> pickler.deserialize(buffer))
+        .toArray(Report[]::new);
+
+    assertThat(roundTripped).containsExactlyElementsOf(log);
+
+    List<String> described = Arrays.stream(roundTripped).map(report -> switch (report.observation()) {
+      case Seen(Waterfowl bird) -> report.place() + " on " + report.day() + ": " + bird;
+      case Outcome.NOTHING_SEEN -> "nothing seen";
+      case Outcome.TOO_FAR -> "too far";
+      case Outcome.RAIN -> "rain";
+    }).toList();
+    assertThat(described).containsExactly("Kew on 2025-01-06: ROBIN", "too far", "Richmond on 2025-01-06: SWAN");
+  }
+
+  public enum Waterfowl { ROBIN, WREN, SWAN }
+
+  public sealed interface Observation permits Seen, Outcome {}
+  public record Seen(Waterfowl bird) implements Observation {}
+  public enum Outcome implements Observation { NOTHING_SEEN, TOO_FAR, RAIN }
+
+  public record Report(String place, LocalDate day, Observation observation) {}
+
+  /// The root may be a sealed interface that itself permits another sealed interface; the element's type
+  /// signature still leads to the concrete leaf record or enum from the one Pickler<Habitat>.
+  @Test
+  void testListOfNestedSealedInterfaceRoot() {
+    List<Habitat> habitats = List.of(
+        new Nest("oak", 3),
+        Weather.STORMY,
+        new Pond(false, true),
+        Weather.CALM
+    );
+
+    Pickler<Habitat> pickler = Pickler.forClass(Habitat.class);
+
+    int size = Integer.BYTES + habitats.stream().mapToInt(pickler::maxSizeOf).sum();
+    ByteBuffer buffer = ByteBuffer.allocate(size);
+
+    buffer.putInt(habitats.size());
+    habitats.forEach(habitat -> pickler.serialize(buffer, habitat));
+    buffer.flip();
+
+    int count = buffer.getInt();
+    List<Habitat> roundTripped = IntStream.range(0, count)
+        .mapToObj(i -> pickler.deserialize(buffer))
+        .toList();
+
+    assertThat(roundTripped).containsExactlyElementsOf(habitats);
+
+    List<String> described = roundTripped.stream().map(habitat -> switch (habitat) {
+        case Nest(String tree, int eggs) -> "nest in " + tree + " eggs=" + eggs;
+        case Pond(boolean reeds, boolean frogs) -> "pond reeds=" + reeds + " frogs=" + frogs;
+        case Weather.STORMY -> "stormy";
+        case Weather.CALM -> "calm";
+    }).toList();
+    assertThat(described).containsExactly("nest in oak eggs=3", "stormy", "pond reeds=false frogs=true", "calm");
+  }
+
+  public sealed interface Habitat permits Nest, Water, Weather {}
+  public record Nest(String tree, int eggs) implements Habitat {}
+  public sealed interface Water extends Habitat permits Pond {}
+  public record Pond(boolean reeds, boolean frogs) implements Water {}
+  public enum Weather implements Habitat { STORMY, CALM }
 }
