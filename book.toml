@@ -1,0 +1,13 @@
+[book]
+title = "No Framework Pickler"
+description = "A tiny serialization library using modern idiomatic Data Oriented Java to runtime generate elegant, fast, type-safe serializers for Java records, enums, ValueBased-like types, with sealed interfaces."
+authors = ["simbo1905"]
+language = "en"
+src = "docs"
+
+[build]
+build-dir = "_book"
+
+[output.html]
+git-repository-url = "https://github.com/simbo1905/no-framework-pickler"
+edit-url-template = "https://github.com/simbo1905/no-framework-pickler/edit/main/{path}"
