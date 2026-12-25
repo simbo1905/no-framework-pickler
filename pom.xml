@@ -193,10 +193,11 @@
                                 </goals>
                             </execution>
                         </executions>
+                        <!-- pinentry-mode loopback is set in ~/.gnupg/gpg.conf; passing it again is rejected by GnuPG 2.5 -->
                         <configuration>
                             <gpgArguments>
-                                <arg>--pinentry-mode</arg>
-                                <arg>--loopback</arg>
+                                <arg>--batch</arg>
+                                <arg>--no-tty</arg>
                             </gpgArguments>
                         </configuration>
                     </plugin>
