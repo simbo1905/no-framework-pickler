@@ -100,7 +100,8 @@ No Framework Pickler 要求传递给 `Pickler.forClass()` 的根类型必须是:
 
 - 一个 `record` 类型
 - 一个允许 mixture (混合) `record` 或 `enum` 类型的 `sealed interface`
-- 一个允许 mixture `record` 或 `enum` 类型或嵌套 `sealed interfaces` 的 `sealed interface` (支持任意深度)
+- 一个允许 mixture `record` 或 `enum` 类型或嵌套 `sealed interfaces` 的 `sealed interface` (支持任意深度)。Record 可以包含其他 record、enum、`Optional`、`List`、`Map`、数组、`String`、`UUID` (通过 `SerdeHandler`)、`LocalDate` 和 `LocalDateTime`，支持任意深度。
+  请注意，嵌套的 `sealed interface` 必须继承 (`extend`) 其父接口，而不仅仅是实现 (`implements`) 它。
 - 一个值类型（例如 `UUID`），此时需要提供自定义的 `SerdeHandler`
 
 唯一的例外是 `SerdeHandler`：作为 record 组件使用的自定义值类型，可以通过向 `Pickler.forClass()` 传入 handler 列表来获得支持。详见下文的 `SerdeHandler` 部分。
@@ -137,6 +138,43 @@ if(!deserializedMonth.equals(december)){
   throw newAssertionError("不应到达此处");
 }
 ```
+
+### 序列化密封类型的列表
+
+不存在 `Pickler<List<T>>` 或 `Pickler<T[]>`。pickler 的根类型必须是 record、密封接口或通过 handler 支持的值类型，
+因此集合由调用方来封装：先写入数量，再由同一个 pickler 逐个处理每个元素。由于根类型是密封的，元素可以是其允许的
+record 与 enum 的任意混合。
+
+```java
+public enum Bird { ROBIN, WREN, SWAN }
+
+public sealed interface Observation permits Seen, Outcome {}
+public record Seen(Bird bird) implements Observation {}
+public enum Outcome implements Observation { NOTHING_SEEN, TOO_FAR, RAIN }
+
+public record Report(String place, LocalDate day, Observation observation) {}
+
+List<Report> log = List.of(
+    new Report("Kew", LocalDate.of(2025, 1, 6), new Seen(Bird.ROBIN)),
+    new Report("Kew", LocalDate.of(2025, 1, 6), Outcome.TOO_FAR),
+    new Report("Richmond", LocalDate.of(2025, 1, 6), new Seen(Bird.SWAN)));
+
+Pickler<Report> pickler = Pickler.forClass(Report.class);
+
+ByteBuffer buffer = ByteBuffer.allocate(Integer.BYTES + log.stream().mapToInt(pickler::maxSizeOf).sum());
+buffer.putInt(log.size());
+log.forEach(report -> pickler.serialize(buffer, report));
+buffer.flip();
+
+Report[] roundTripped = IntStream.range(0, buffer.getInt())
+    .mapToObj(i -> pickler.deserialize(buffer))
+    .toArray(Report[]::new);
+
+assertThat(roundTripped).containsExactlyElementsOf(log);
+```
+
+同样的方式也适用于以密封接口为根类型：`Pickler<Observation> pickler = Pickler.forClass(Observation.class)`，
+然后写入数量并逐个序列化每个 `Observation`。
 
 ## 安全性
 

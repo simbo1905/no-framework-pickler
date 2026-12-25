@@ -36,11 +36,37 @@ User deserialized = pickler.deserialize(buffer);
 // original.equals(deserialized)
 ```
 
+### 1a. Lists and Arrays of Sealed Things
+There is no `Pickler<List<T>>` or `Pickler<T[]>`; the root is always a record, sealed interface, or handler-backed value type. The caller frames a collection by writing the count then delegating each element to one pickler:
+
+```java
+public sealed interface Observation permits Seen, Outcome {}
+public record Seen(Bird bird) implements Observation {}
+public enum Outcome implements Observation { NOTHING_SEEN, TOO_FAR, RAIN }
+
+List<Observation> log = List.of(new Seen(Bird.ROBIN), Outcome.TOO_FAR);
+Pickler<Observation> pickler = Pickler.forClass(Observation.class);
+
+ByteBuffer buffer = ByteBuffer.allocate(Integer.BYTES + log.stream().mapToInt(pickler::maxSizeOf).sum());
+buffer.putInt(log.size());
+log.forEach(o -> pickler.serialize(buffer, o));
+buffer.flip();
+
+Observation[] roundTripped = IntStream.range(0, buffer.getInt())
+    .mapToObj(i -> pickler.deserialize(buffer))
+    .toArray(Observation[]::new);
+```
+
+Elements come back typed as the sealed interface with no casts; destructure with an exhaustive `switch`.
+
 ### 2. Permitted Types
 The root type passed to `Pickler.forClass()` **must** be one of the following:
 - A `public record` type.
 - A `public sealed interface` that permits a mixture of `record` and `enum` types.
 - A `public sealed interface` that permits nested `sealed interfaces` of `record` or `enum` types to any level.
+  Note that a nested `sealed interface` must `extend` its parent, not merely `implements` it.
+
+Records may contain other records, enums, `Optional`, `List`, `Map`, arrays, `String`, `UUID` (via `SerdeHandler`), `LocalDate` and `LocalDateTime`, to any depth.
 
 **Crucial Guardrail**: Arbitrary POJOs are not supported. Use safe idiomatic Data-Oriented Java as the external protocol. The simplest implementation is a `record`:
 
