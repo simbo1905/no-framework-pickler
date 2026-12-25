@@ -7,7 +7,13 @@ src = "docs"
 
 [build]
 build-dir = "_book"
+create-missing = false
 
 [output.html]
+default-theme = "ayu"
+preferred-dark-theme = "ayu"
 git-repository-url = "https://github.com/simbo1905/no-framework-pickler"
 edit-url-template = "https://github.com/simbo1905/no-framework-pickler/edit/main/{path}"
+
+[output.html.search]
+enable = true
