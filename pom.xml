@@ -11,7 +11,7 @@
 
     <groupId>io.github.simbo1905</groupId>
     <artifactId>no-framework-pickler</artifactId>
-    <version>0.3.0</version>
+    <version>0.4.0</version>
 
     <description>
         No Framework Pickler: A lightweight, zero-dependency serialization library for Java 21+ that generates
