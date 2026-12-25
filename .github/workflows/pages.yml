@@ -28,14 +28,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Restore mdBook
+        id: mdbook-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cargo/bin/mdbook
+          key: mdbook-${{ runner.os }}-${{ runner.arch }}-v1
+
       - name: Install mdBook
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y cargo
-          cargo install mdbook
+        if: steps.mdbook-cache.outputs.cache-hit != 'true'
+        run: cargo install mdbook --locked
 
       - name: Build the book
         run: mdbook build
+
+      - name: Save mdBook
+        if: github.event_name == 'push' && steps.mdbook-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cargo/bin/mdbook
+          key: ${{ steps.mdbook-cache.outputs.cache-primary-key }}
 
       - name: Upload Pages artifact
         if: github.event_name == 'push'
