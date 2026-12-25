@@ -104,7 +104,9 @@ No Framework Pickler enforces that the root type passed to `Pickler.forClass()` 
 - A `record` type
 - A `sealed interface` that permits mixtures of `record` or `enum` types
 - A `sealed interface` that permits mixtures of `record` or `enum` types or nested `sealed interfaces` of `record` or
-  `enum` types to any level
+  `enum` types to any level. Records may contain other records, enums, `Optional`, `List`, `Map`, arrays, `String`,
+  `UUID` (via `SerdeHandler`), `LocalDate` and `LocalDateTime`, to any depth.
+  Note that a nested `sealed interface` must `extend` its parent, not merely `implements` it.
 - A value-type such as `UUID` where you supply a custom `SerdeHandler`
 
 The one escape hatch is `SerdeHandler`: custom value-like types used as record components can be supported by
@@ -142,6 +144,43 @@ if(!deserializedMonth.equals(december)){
   throw newAssertionError("should not be reached");
 }
 ```
+
+### Serializing a List of Sealed Things
+
+There is no `Pickler<List<T>>` or `Pickler<T[]>`. The root of a pickler is a record, a sealed interface, or a
+handler-backed value type, so a collection is framed by the caller: write the count, then let one pickler handle
+each element. Because the root is sealed the elements may be any mix of its permitted records and enums.
+
+```java
+public enum Bird { ROBIN, WREN, SWAN }
+
+public sealed interface Observation permits Seen, Outcome {}
+public record Seen(Bird bird) implements Observation {}
+public enum Outcome implements Observation { NOTHING_SEEN, TOO_FAR, RAIN }
+
+public record Report(String place, LocalDate day, Observation observation) {}
+
+List<Report> log = List.of(
+    new Report("Kew", LocalDate.of(2025, 1, 6), new Seen(Bird.ROBIN)),
+    new Report("Kew", LocalDate.of(2025, 1, 6), Outcome.TOO_FAR),
+    new Report("Richmond", LocalDate.of(2025, 1, 6), new Seen(Bird.SWAN)));
+
+Pickler<Report> pickler = Pickler.forClass(Report.class);
+
+ByteBuffer buffer = ByteBuffer.allocate(Integer.BYTES + log.stream().mapToInt(pickler::maxSizeOf).sum());
+buffer.putInt(log.size());
+log.forEach(report -> pickler.serialize(buffer, report));
+buffer.flip();
+
+Report[] roundTripped = IntStream.range(0, buffer.getInt())
+    .mapToObj(i -> pickler.deserialize(buffer))
+    .toArray(Report[]::new);
+
+assertThat(roundTripped).containsExactlyElementsOf(log);
+```
+
+The same framing works with a sealed interface as the root: `Pickler<Observation> pickler =
+Pickler.forClass(Observation.class)` then write the count and serialize each `Observation` in turn.
 
 ## Security
 

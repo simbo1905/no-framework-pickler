@@ -505,10 +505,18 @@ public sealed interface Pickler<T> permits Serde, EmptyRecordSerde, EnumSerde, M
         .toList();
     final var recordTypeSignatures = Companion.computeRecordTypeSignatures(recordClasses, customHandlers);
 
-    // Create a simple resolver that looks up already-built picklers
+    // Create a simple resolver that looks up already-built picklers.
+    // Custom handler types such as UUID are not records or enums so they are not in the topological order;
+    // they resolve to a Serde wrapping their handler, mirroring the direct and cyclic build paths.
+    final Map<Class<?>, SerdeHandler> handlersByType = customHandlers.stream()
+        .collect(Collectors.toMap(SerdeHandler::valueBasedLike, h -> h));
     final Companion.DependencyResolver resolver = new Companion.DependencyResolver() {
       @Override
       public Pickler<?> resolve(Class<?> targetClass) {
+        final var handler = handlersByType.get(targetClass);
+        if (handler != null) {
+          return new Serde<>(handler.sizer(), handler.writer(), handler.reader());
+        }
         final var serde = serdes.get(targetClass);
         assert serde != null : "Pickler for " + targetClass + " should already be built in topological order";
         return serde;
