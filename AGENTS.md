@@ -381,6 +381,30 @@ A successful AI coding agent working on this project will:
 7. **Use functional style** - Streams, immutability, pure functions
 8. **Never use magic numbers** - Always use symbolic constants
 
+## Release Process
+
+Releases to Maven Central are automated via `.github/workflows/release-on-tag.yml`.
+
+**There is no local release path.** The release signing key exists only in the
+GitHub Actions repository secrets (`GPG_PRIVATE_KEY` + `GPG_PASSPHRASE` +
+`GPG_KEYNAME`, mirroring the sister project `java.util.json.Java21`); it is not
+and must not be imported into developer keyrings. Do not attempt
+`mvn -P release clean deploy` locally — it cannot sign and will fail.
+
+### Steps
+
+1. Bump `<version>` in `pom.xml` and commit (`chore: release <version>`).
+2. Tag: `git tag -a "release/<version>" -m "release <version>"`.
+3. Verify the tag points at HEAD: `git rev-parse "release/<version>^{commit}"` equals `HEAD`.
+4. Push: `git push origin main "release/<version>"`.
+5. The `Release on Tag` workflow deploys to Maven Central (release profile),
+   creates the GitHub Release, and opens an automated PR back to main.
+6. Verify the artifact is live:
+   `https://repo1.maven.org/maven2/io/github/simbo1905/no-framework-pickler/<version>/`.
+
+Rollback of a bad tag (before CI consumes it): `git tag -d "release/<version>"
+&& git push -f origin :refs/tags/release/<version>`, fix, re-tag.
+
 ## Additional Resources
 
 - [CODING_STYLE_LLM.md](CODING_STYLE_LLM.md) - Detailed coding standards

@@ -1,0 +1,110 @@
+name: Release on Tag
+
+on:
+  push:
+    tags:
+      - 'release/[0-9]*'
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Java, Central creds and GPG
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          server-id: central
+          server-username: CENTRAL_USERNAME
+          server-password: CENTRAL_PASSWORD
+          gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
+          gpg-passphrase: GPG_PASSPHRASE
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+
+      - name: Extract version from tag
+        id: version
+        run: echo "version=${GITHUB_REF_NAME#release/}" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release with notes
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          generate_release_notes: true
+          body: |
+            ## Maven Central Artifact
+
+            Published under `io.github.simbo1905` at version `${{ steps.version.outputs.version }}`: [`no-framework-pickler`](https://central.sonatype.com/artifact/io.github.simbo1905/no-framework-pickler).
+
+      - name: Build and Deploy to Central (release profile)
+        id: deploy
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+        run: |
+          KN="${{ secrets.GPG_KEYNAME }}"
+          EXTRA=""
+          if [ -n "$KN" ]; then EXTRA="-Dgpg.keyname=$KN"; fi
+          if mvn -B -ntp -P release \
+            -Dgpg.passphrase="${{ secrets.GPG_PASSPHRASE }}" \
+            $EXTRA \
+            clean deploy; then
+            echo "Central deploy succeeded (fresh publish)."
+          else
+            # Idempotency guard: a deployment of this exact version may
+            # already be live on Maven Central (e.g. after a re-tag).
+            # Maven Central versions are immutable; "already exists"
+            # means the release is live, so treat it as success.
+            V="${{ steps.version.outputs.version }}"
+            if curl -fsSL -o /dev/null \
+                "https://repo1.maven.org/maven2/io/github/simbo1905/no-framework-pickler/${V}/no-framework-pickler-${V}.pom"; then
+              echo "Artifacts for ${V} are already live on Maven Central; treating duplicate-publish as success." | tee -a "$GITHUB_STEP_SUMMARY"
+            else
+              echo "Central deploy failed and artifacts for ${V} are NOT live on Maven Central." | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+          fi
+
+      - name: Configure Git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Create branch from tag for PR
+        id: prbranch
+        run: |
+          BRANCH_NAME="release-bot-$(date +%Y%m%d-%H%M%S)"
+          git checkout -B "$BRANCH_NAME" $GITHUB_SHA
+          git push origin "$BRANCH_NAME"
+          echo "branch=$BRANCH_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Open PR back to main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh pr create \
+            --title "chore: merge release ${{ github.ref_name }} to main" \
+            --body "Automated PR created from tag ${{ github.ref_name }}." \
+            --base main \
+            --head "${{ steps.prbranch.outputs.branch }}" \
+          || echo "PR already exists or nothing to compare"
