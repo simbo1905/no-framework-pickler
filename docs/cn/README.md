@@ -102,6 +102,8 @@ No Framework Pickler 要求传递给 `Pickler.forClass()` 的根类型必须是:
 - 一个允许 mixture (混合) `record` 或 `enum` 类型的 `sealed interface`
 - 一个允许 mixture `record` 或 `enum` 类型或嵌套 `sealed interfaces` 的 `sealed interface` (支持任意深度)
 
+唯一的例外是 `SerdeHandler`：作为 record 组件使用的自定义值类型，可以通过向 `Pickler.forClass()` 传入 handler 列表来获得支持。详见下文的 `SerdeHandler` 部分。
+
 ### 基础 Record 序列化
 
 ```java

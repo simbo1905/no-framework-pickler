@@ -106,6 +106,9 @@ No Framework Pickler enforces that the root type passed to `Pickler.forClass()` 
 - A `sealed interface` that permits mixtures of `record` or `enum` types or nested `sealed interfaces` of `record` or
   `enum` types to any level
 
+The one escape hatch is `SerdeHandler`: custom value-like types used as record components can be supported by
+supplying handlers in a list passed to `Pickler.forClass()`. See the `SerdeHandler` section below.
+
 ### Basic Record Serialization
 
 ```java
