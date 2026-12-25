@@ -23,3 +23,4 @@ benchmark/regression-test-*.png
 .jqwik-database
 
 .env
+repomix-output.md

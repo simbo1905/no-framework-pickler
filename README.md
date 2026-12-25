@@ -1,7 +1,15 @@
 # No Framework Pickler
 
-No Framework Pickler is a tiny serialization library that generates elegant, fast, type-safe serializers for Java
-records and sealed interface hierarchies of records — perfect for building elegant message protocols using modern Data
+No Framework Pickler is a tiny serialization library using modern idiomatic Date Oriented Java to runtime generate elegant, fast, type-safe serializers — perfect for building elegant message protocols for modern Java. 
+
+> [Records] are also a natural fit for safe, mechanical externalization ... If a class is a transparent carrier for a state vector, and the components of that state vector can in turn be externalized in the desired encoding, then the carrier can be safely and mechanically marshaled and unmarshaled with guaranteed fidelity, without the security and integrity risks of bypassing the constructor (as built-in serialization does). In fact, a transparent carrier need not do anything special to support externalization; the externalization framework can deconstruct the object using its deconstruction pattern, and reconstruct it using its constructor, which are already public. ... 
+>
+> — **Brian Goetz**, Java Language Architect, *Data Classes and Sealed Types for Java*, OpenJDK Amber design notes (2019)
+
+No Framework Pickler is a direct implementation of that vision. It uses the data oriented nature of sealed traits permitting only records, enums, and value types. This avoids the security and integrity risks associated of bypassing constructors or relaxing security that was the problem with the original built-in Java serialization.
+
+No Framework Pickler use "safe" reflection of records to resolve the public, canonical constructor, and the all the public component accessors. Where available it can then  `unreflect` the method accessors to be direct method calls. This makes it as safe, and as fast, as hand written code. This is the magic of meta-programming, executed entirely at construction time. Sssh... keep it a secret. If the world realized Java was capable of this, they’d never look at a POJO again.
+
 Oriented Programming techniques:
 
 ```java
@@ -60,30 +68,17 @@ if(TreeNode.areTreesEqual(rootNode, deserializedRoot) ){
 }
 ```
 
-**No Framework Pickler is Java** where in a single line of code creates a typesafe pickler for a sealed interface
-hierarchy of records. There are no annotations. There are no build-time steps. There are no generated data structures
-you
-need to map to your regular code. There is no special configuration files. It is just Java Records and Sealed
-Interfaces.
+**No Framework Pickler is Java** where in a single line of code creates a typesafe pickler for a sealed interface hierarchy of records. There are no annotations. There are no build-time steps. There are no generated data structures you need to map to your regular code. There is no special configuration files. It is just Java Records and Sealed Interfaces.
 
-**No Framework Pickler is fast** as it avoids deep reflection on the hot path by using the JDK's `unreflect` on the
-resolved the public constructors and public component accessors of the Java records. This work is one once when the
-type-safe pickler is constructed. The
+**No Framework Pickler is fast** as it avoids deep reflection on the hot path by using the JDK's `unreflect` on the resolved the public constructors and public component accessors of the Java records. This work is one once when the type-safe pickler is constructed. The
 cached [Direct Method Handles](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/invoke/MethodHandleInfo.html#directmh)
-are then used to do the actual work. On some workloads it can be 2x faster than standard Java serialization while
-creating a binary payload that is 0.5x the size.
+are then used to do the actual work. On some workloads it can be 2x faster than standard Java serialization while creating a binary payload that is 0.5x the size.
 
-**No Framework Pickler is safer** than many alternative approaches including JDK Serialization itself. The pickler
-resolves the legal code paths that regular Java code would take when creating the pickler; not when it is reading binary
-data. Bad data on the wire will never result in mal-constructed data structures with undefined behaviour.
+**No Framework Pickler is safer** than many alternative approaches including JDK Serialization itself. The pickler resolves the legal code paths that regular Java code would take when creating the pickler; not when it is reading binary data. Bad data on the wire will never result in mal-constructed data structures with undefined behaviour.
 
-**No Framework Pickler ❤️ Data Oriented Programming** you get out-of-the-box exhaustive switch statements because no 
-codebase should be left behind. Go forth and detructure your the compact binary messages like it is 2025. 
+**No Framework Pickler ❤️ Data Oriented Programming** you get out-of-the-box exhaustive switch statements because no codebase should be left behind. Go forth and detructure your the compact binary messages like it is 2025. 
 
-You get all the convenience of the built-in JDK serialization with none of the downsides by simply using Java records as 
-your data types. Java enum types are also supported. There is also support for "value" types with a plugin mechanism with 
-a demo that maps `java.util.UUID`. The Java language is moving towards allowing you to define custom value types that the 
-JVM optimises so if-and-when those appear we can plug those into this library. 
+You get all the convenience of the built-in JDK serialization with none of the downsides; simply leaning on Java records as your main data classes. Java enum types are also supported. There is also support for "value" types with a plugin mechanism with a demo that maps `java.util.UUID`. The Java language is moving towards allowing you to define custom value types that the JVM optimises so if-and-when those appear we can plug those into this library. 
 
 ## Project Goals
 
@@ -217,11 +212,7 @@ custom implementation for `UUID` components within any record structure.
 
 ## Logging
 
-You can enable logging using the java.util.logging framework. There are bridges available for the main logging
-frameworks
-such as for SLF4J and Log4j2. The pickler tests uses the `java.util.logging.ConsoleHandler` to log messages at `INFO`,
-`FINE`, `FINER` and `FINEST` level. You can enable this by setting the system property
-`java.util.logging.ConsoleHandler.level`. You can run the unit tests with the levels to see the output:
+You can enable logging using the java.util.logging framework. There are bridges available for the main logging frameworks such as for SLF4J and Log4j2. The pickler tests uses the `java.util.logging.ConsoleHandler` to log messages at `INFO`, `FINE`, `FINER` and `FINEST` level. You can enable this by setting the system property `java.util.logging.ConsoleHandler.level`. You can run the unit tests with the levels to see the output:
 
 ```shell
 mvn test -Dtest=RefactorTests,MachinaryTests -Djava.util.logging.ConsoleHandler.level=FINER
@@ -234,18 +225,15 @@ SPDX-License-Identifier: Apache-2.0
 
 ## Augmented Intelligence (AI) Welcomed
 
-AI as **Augmented Intelligence** is most welcome here. Contributions that enhance *human + agent collaboration* are encouraged. If you want to suggest new agent‑workflows, prompt patterns, or improvements in tooling / validation / introspection, please submit amendments to **AGENTS.md** via standalone PRs. Your ideas make the difference.
+AI as **Augmented Intelligence** is most welcome here. Contributions that enhance *human + agent collaboration* are encouraged. If you want to suggest new agent‑workflows, prompt patterns, or improvements in tooling / validation / introspection, please submit amendments to **AGENTS.md** via standalone PRs. 
 
-When submitting Issues or PRs, please use a "deep research" tool to sanity check your proposal. Then **before** submission un your submission through a strong model with a prompt such as:
+When submitting Issues or PRs, please use a "deep research" tool to sanity check your proposal. Then **before** submission run your submission through a strong model with a prompt such as:
 
-> "Please review the AGENTS.md and README.md along with this draft PR/Issue and check that it does not have any gaps and why it might be insufficient, incomplete, lacking a concrete example, duplicating prior issues or PRs, or not be aligned with the project goals or non‑goals."
+> "Please review the AGENTS.md, README.md and **/*.md along with this draft PR/Issue and check that it does not have any gaps and why it might be insufficient, incomplete, lacking a concrete example, duplicating prior issues or PRs, or not be aligned with the project goals or non‑goals."
 
 Please attach the output of that model’s review to your Issue or PR.
 
 ## Acknowledgements
 
-This library uses ZigZag-encoded LEB128-64b9B "varint" functionality written by Gil Tene of Azul Systems. The original
-identical code can be found
-at [github.com/HdrHistogram/HdrHistogram](https://github.com/HdrHistogram/HdrHistogram/blob/ad76bb512b510a37f6a55fdea32f8f3dd3355771/src/main/java/org/HdrHistogram/ZigZagEncoding.java).
-ZigZagEncoding was released to the public domain
-under [CC0 1.0 Universal](http://creativecommons.org/publicdomain/zero/1.0/).
+This library uses ZigZag-encoded LEB128-64b9B "varint" functionality written by Gil Tene of Azul Systems. The original identical code can be found at [github.com/HdrHistogram/HdrHistogram](https://github.com/HdrHistogram/HdrHistogram/blob/ad76bb512b510a37f6a55fdea32f8f3dd3355771/src/main/java/org/HdrHistogram/ZigZagEncoding.java).
+ZigZagEncoding was released to the public domain under [CC0 1.0 Universal](http://creativecommons.org/publicdomain/zero/1.0/).
