@@ -190,6 +190,11 @@ sealed interface Companion permits Companion.Nothing {
     }
   }
 
+  /// Creates an array reader for a given component type.
+  /// 
+  /// Note: For nested arrays, this method leverages Java array covariance. Since an array of any type 
+  /// (including primitive arrays) is an `Object`, nested arrays are cast to `Object[]` to allow 
+  /// recursive population using `Arrays.setAll` without requiring specialized logic for every nesting depth.
   static Serdes.Reader createArrayReader(
       Serdes.Reader elementReader, Class<?> componentType, TypeExpr element) {
     LOGGER.fine(() -> "Creating array reader for component type: " + componentType.getName() + " and element: " + element.toTreeString());
@@ -911,6 +916,11 @@ sealed interface Companion permits Companion.Nothing {
       Float.class, Double.class, Character.class, Boolean.class
   );
 
+  /// Resolves the runtime Class for a given TypeExpr.
+  /// 
+  /// For array nodes, it uses `Array.newInstance(componentClass, 0).getClass()` to dynamically 
+  /// determine the correct array Class object, ensuring that the pickler can correctly 
+  /// instantiate arrays of any type at runtime.
   static Class<?> typeExprToClass(TypeExpr typeExpr) {
     return switch (typeExpr) {
       case TypeExpr.ArrayNode(var element, var ignored) -> {
