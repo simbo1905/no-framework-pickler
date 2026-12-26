@@ -9,40 +9,6 @@
 [![AI Skill](https://img.shields.io/badge/AI-Skill-purple)](https://github.com/simbo1905/no-framework-pickler/blob/main/.agents/skills/no-framework-pickler/SKILL.md)
 <!-- github-only:end -->
 
-## Installation
-
-Released on [Maven Central](https://central.sonatype.com/artifact/io.github.simbo1905/no-framework-pickler).
-The [Central page](https://central.sonatype.com/artifact/io.github.simbo1905/no-framework-pickler/versions)
-lists the snippet for additional build tools; versions are immutable.
-
-**Maven**
-
-```xml
-<dependency>
-    <groupId>io.github.simbo1905</groupId>
-    <artifactId>no-framework-pickler</artifactId>
-    <version>0.4.4</version>
-</dependency>
-```
-
-**Gradle (Groovy DSL)**
-
-```groovy
-implementation 'io.github.simbo1905:no-framework-pickler:0.4.4'
-```
-
-**Gradle (Kotlin DSL)**
-
-```kotlin
-implementation("io.github.simbo1905:no-framework-pickler:0.4.4")
-```
-
-**sbt**
-
-```scala
-libraryDependencies += "io.github.simbo1905" % "no-framework-pickler" % "0.4.4"
-```
-
 No Framework Pickler is a tiny serialization library using modern idiomatic Date Oriented Java to runtime generate elegant, fast, type-safe serializers — perfect for building elegant message protocols for modern Java. 
 
 > [Records] are also a natural fit for safe, mechanical externalization ... If a class is a transparent carrier for a state vector, and the components of that state vector can in turn be externalized in the desired encoding, then the carrier can be safely and mechanically marshaled and unmarshaled with guaranteed fidelity, without the security and integrity risks of bypassing the constructor (as built-in serialization does). In fact, a transparent carrier need not do anything special to support externalization; the externalization framework can deconstruct the object using its deconstruction pattern, and reconstruct it using its constructor, which are already public. ... 
@@ -323,3 +289,37 @@ Please attach the output of that model’s review to your Issue or PR.
 
 This library uses ZigZag-encoded LEB128-64b9B "varint" functionality written by Gil Tene of Azul Systems. The original identical code can be found at [github.com/HdrHistogram/HdrHistogram](https://github.com/HdrHistogram/HdrHistogram/blob/ad76bb512b510a37f6a55fdea32f8f3dd3355771/src/main/java/org/HdrHistogram/ZigZagEncoding.java).
 ZigZagEncoding was released to the public domain under [CC0 1.0 Universal](http://creativecommons.org/publicdomain/zero/1.0/).
+
+## Installation
+
+Released on [Maven Central](https://central.sonatype.com/artifact/io.github.simbo1905/no-framework-pickler).
+The [Central page](https://central.sonatype.com/artifact/io.github.simbo1905/no-framework-pickler/versions)
+lists the snippet for additional build tools; versions are immutable.
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>io.github.simbo1905</groupId>
+    <artifactId>no-framework-pickler</artifactId>
+    <version>0.4.4</version>
+</dependency>
+```
+
+**Gradle (Groovy DSL)**
+
+```groovy
+implementation 'io.github.simbo1905:no-framework-pickler:0.4.4'
+```
+
+**Gradle (Kotlin DSL)**
+
+```kotlin
+implementation("io.github.simbo1905:no-framework-pickler:0.4.4")
+```
+
+**sbt**
+
+```scala
+libraryDependencies += "io.github.simbo1905" % "no-framework-pickler" % "0.4.4"
+```
