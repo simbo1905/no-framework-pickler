@@ -1,5 +1,24 @@
 # No Framework Pickler
 
+<!-- github-only:start -->
+[![Build](https://github.com/simbo1905/no-framework-pickler/actions/workflows/maven.yml/badge.svg)](https://github.com/simbo1905/no-framework-pickler/actions/workflows/maven.yml)
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.simbo1905/no-framework-pickler)](https://central.sonatype.com/artifact/io.github.simbo1905/no-framework-pickler)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](https://www.apache.org/licenses/LICENSE-2.0.txt)
+![Java 21+](https://img.shields.io/badge/Java-21%2B-orange)
+[![简体中文](https://img.shields.io/badge/docs-简体中文-blue)](https://github.com/simbo1905/no-framework-pickler/blob/main/docs/cn/README.md)
+[![AI Skill](https://img.shields.io/badge/AI-Skill-purple)](https://github.com/simbo1905/no-framework-pickler/blob/main/.agents/skills/no-framework-pickler/SKILL.md)
+<!-- github-only:end -->
+
+## Maven coordinates
+
+```xml
+<dependency>
+    <groupId>io.github.simbo1905</groupId>
+    <artifactId>no-framework-pickler</artifactId>
+    <version>0.4.4</version>
+</dependency>
+```
+
 No Framework Pickler is a tiny serialization library using modern idiomatic Date Oriented Java to runtime generate elegant, fast, type-safe serializers — perfect for building elegant message protocols for modern Java. 
 
 > [Records] are also a natural fit for safe, mechanical externalization ... If a class is a transparent carrier for a state vector, and the components of that state vector can in turn be externalized in the desired encoding, then the carrier can be safely and mechanically marshaled and unmarshaled with guaranteed fidelity, without the security and integrity risks of bypassing the constructor (as built-in serialization does). In fact, a transparent carrier need not do anything special to support externalization; the externalization framework can deconstruct the object using its deconstruction pattern, and reconstruct it using its constructor, which are already public. ... 
