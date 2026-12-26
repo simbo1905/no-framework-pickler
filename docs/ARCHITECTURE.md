@@ -305,18 +305,14 @@ parseType("List<Map<String, Optional<int[]>[]>>")
 
 Here is it with labels:
 
-```mermaid
-graph TD
-    A["LIST<...>"] --> B["MAP<K,V>"]
-    B -->|key| C["String"]
-    B -->|value| D["ARRAY[...]"]
-    D -->|element| E["OPTIONAL<...>"]
-    E -->|wrapped| F["ARRAY[...]"]
-    F -->|element| G["int"]
-    classDef container fill: #4a5568, stroke: #2d3748, stroke-width: 2px, color: #e2e8f0
-    classDef primitive fill: #718096, stroke: #4a5568, stroke-width: 2px, color: #e2e8f0
-class A, B, D, E, F container
-class C, G primitive
+```text
+LIST
+└── MAP
+    ├── key: String
+    └── value: ARRAY
+        └── OPTIONAL
+            └── ARRAY
+                └── element: int
 ```
 
 ### Buffer Allocation and maxSizeOf Strategy

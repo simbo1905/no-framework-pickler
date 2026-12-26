@@ -1,6 +1,8 @@
 
 # No Framework Pickler
 
+> **文档：** [English](https://simbo1905.github.io/no-framework-pickler/) · [AI Skill](https://github.com/simbo1905/no-framework-pickler/blob/main/.agents/skills/no-framework-pickler/SKILL.md)
+
 No Framework Pickler 是一个极小的序列化库，使用现代惯用数据导向 Java (Data Oriented Java) 运行时生成优雅、快速且类型安全的序列化器 —— 非常适合为现代 Java 构建优雅的消息协议。
 
 > [Records] 也是安全、机械化外部化（序列化、封送至和来自 JSON 或 XML...）的自然契合点 ... 如果一个类是一个状态向量的透明载体，并且该状态向量的组件本身可以被外部化为所需编码，那么该载体就可以被安全地、机械地封送和解封，且保证保真度，而无需像内置序列化那样绕过构造函数带来的安全性和完整性风险。事实上，透明载体无需为了支持外部化而做任何特殊处理；外部化框架可以使用其解构模式来解构对象，并使用其构造函数来重建对象，而这些已经是公开的。 ... 
@@ -192,7 +194,7 @@ No Framework Pickler 提供 **选择性 (opt-in)** 的向后兼容性，比 JDK 
 
 ### 兼容模式
 
-有关兼容模式的详细信息，请参阅 [BACKWARDS_COMPATIBILITY.md](BACKWARDS_COMPATIBILITY.md)。
+有关兼容模式的详细信息，请参阅 [BACKWARDS_COMPATIBILITY-CN.md](BACKWARDS_COMPATIBILITY-CN.html)。
 
 ## 使用自定义 Handler 创建 Pickler
 
@@ -245,7 +247,7 @@ assertEquals(originalRecord, deserializedRecord);
 您可以使用 `java.util.logging` 框架启用日志记录。有针对 SLF4J 和 Log4j2 的桥接。pickler 测试使用 `java.util.logging.ConsoleHandler` 将消息记录在 `INFO`、`FINE`、`FINER` 和 `FINEST` 级别。您可以通过设置系统属性 `java.util.logging.ConsoleHandler.level` 来启用它。您可以使用以下级别运行单元测试以查看输出:
 
 ```shell
-mvn test -Dtest=RefactorTests,MachinaryTests -java.util.logging.ConsoleHandler.level=FINER
+mvn test -Dtest=RefactorTests,MachinaryTests -Djava.util.logging.ConsoleHandler.level=FINER
 ```
 
 ## 许可证
@@ -266,7 +268,7 @@ AI 作为 **增强智能 (Augmented Intelligence)** 在这里非常受欢迎。�
 ## 致谢
 
 本库使用了 Gil Tene (Azul Systems) 编写的 ZigZag-encoded LEB128-64b9B "varint" 功能。原始实现可见于 [github.com/HdrHistogram/HdrHistogram](https://github.com/HdrHistogram/HdrHistogram/blob/ad76bb512b510a37f6a55fdea32f8f3dd3355771/src/main/java/org/HdrHistogram/ZigZagEncoding.java)。
-ZigZagEncoding 已在 [CC0 1.0 Universal](https://creativecommons.org/public-domain/zero/1.0/) 下发布到公共领域。
+ZigZagEncoding 已在 [CC0 1.0 Universal](http://creativecommons.org/publicdomain/zero/1.0/) 下发布到公共领域。
 
 ## 安装 (Installation)
 

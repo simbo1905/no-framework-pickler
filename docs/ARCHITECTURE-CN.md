@@ -1,6 +1,8 @@
 
 # No Framework Pickler 架构
 
+> **翻译未完成：** 本页尚未包含英文版的 AST 构建算法、逐步解析树、类型环境和树形可视化章节。请参阅[英文原文](ARCHITECTURE.html)获取完整内容。
+
 ## 项目概述
 
 **No Framework Pickler** 是一个轻量级的、零依赖的 Java 21+ 序列化库，为包含值类型以及容器类型的 records 生成类型安全、紧凑且快速的序列化器。这包括像 `UUID`、`String`、`enum` 等值类型，以及 optionals、arrays、lists 和 maps 等容器类型。
@@ -86,21 +88,21 @@ CustomValueBased ::= <用户定义的值类型及其自定义 handler>
 
 ### 简单示例
 
-- `boolean` $ightarrow$ `boolean` (原始)
-- `Boolean` $ightarrow$ `Boolean` (引用)
-- `int[]` $ightarrow$ `ARRAY(int)` (原始数组)
-- `Integer[]` $ightarrow$ `ARRAY(Integer)` (引用数组)
-- `List<String>` $ightarrow$ `LIST(String)`
-- `Optional<Double>` $ightarrow$ `OPTIONAL(Double)` (引用类型)
-- `Map<String, Integer>` $ightarrow$ `MAP(String, Integer)` (Java maps 使用引用类型和自动装箱)
+- `boolean` → `boolean` (原始)
+- `Boolean` → `Boolean` (引用)
+- `int[]` → `ARRAY(int)` (原始数组)
+- `Integer[]` → `ARRAY(Integer)` (引用数组)
+- `List<String>` → `LIST(String)`
+- `Optional<Double>` → `OPTIONAL(Double)` (引用类型)
+- `Map<String, Integer>` → `MAP(String, Integer)` (Java maps 使用引用类型和自动装箱)
 
 ### 嵌套示例
 
-- `List<Double>[]` $ightarrow$ `ARRAY(LIST(Double))`
-- `Optional<String[]>` $ightarrow$ `OPTIONAL(ARRAY(String))`
-- `Map<String, List<Integer>>` $ightarrow$ `MAP(String, LIST(Integer))`
-- `List<Optional<Boolean>>` $ightarrow$ `LIST(OPTIONAL(Boolean))`
-- `List<double[]>` $ightarrow$ `LIST(ARRAY(double))`
+- `List<Double>[]` → `ARRAY(LIST(Double))`
+- `Optional<String[]>` → `OPTIONAL(ARRAY(String))`
+- `Map<String, List<Integer>>` → `MAP(String, LIST(Integer))`
+- `List<Optional<Boolean>>` → `LIST(OPTIONAL(Boolean))`
+- `List<double[]>` → `LIST(ARRAY(double))`
 
 ### 复杂嵌套示例
 
@@ -128,7 +130,8 @@ LIST(
       )
     )
   )
-)```
+)
+```
 
 ## 测试用例生成
 
@@ -147,10 +150,10 @@ LIST(
 - `MAP(P1, P2)` 针对每对值类型 P1, P2
 
 ### 深度 3 (嵌套容器)
-- `ARRAY(LIST(P))` $ightarrow$ `List<P>[]`
-- `LIST(ARRAY(P))` $ightarrow$ `List<P[]>`
-- `OPTIONAL(MAP(P1, P2))` $ightarrow$ `Optional<Map<P1, P2>>`
-- `MAP(P, LIST(P))` $ightarrow$ `Map<P, List<P>>`
+- `ARRAY(LIST(P))` → `List<P>[]`
+- `LIST(ARRAY(P))` → `List<P[]>`
+- `OPTIONAL(MAP(P1, P2))` → `Optional<Map<P1, P2>>`
+- `MAP(P, LIST(P))` → `Map<P, List<P>>`
 - 等等
 
 ## 此表示法的优势

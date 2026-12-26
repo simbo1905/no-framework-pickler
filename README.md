@@ -9,7 +9,9 @@
 [![AI Skill](https://img.shields.io/badge/AI-Skill-purple)](https://github.com/simbo1905/no-framework-pickler/blob/main/.agents/skills/no-framework-pickler/SKILL.md)
 <!-- github-only:end -->
 
-No Framework Pickler is a tiny serialization library using modern idiomatic Date Oriented Java to runtime generate elegant, fast, type-safe serializers — perfect for building elegant message protocols for modern Java. 
+> **Documentation:** [简体中文](https://simbo1905.github.io/no-framework-pickler/index-CN.html) · [AI Skill](https://github.com/simbo1905/no-framework-pickler/blob/main/.agents/skills/no-framework-pickler/SKILL.md)
+
+No Framework Pickler is a tiny serialization library using modern idiomatic Data Oriented Java to runtime generate elegant, fast, type-safe serializers — perfect for building elegant message protocols for modern Java.
 
 > [Records] are also a natural fit for safe, mechanical externalization ... If a class is a transparent carrier for a state vector, and the components of that state vector can in turn be externalized in the desired encoding, then the carrier can be safely and mechanically marshaled and unmarshaled with guaranteed fidelity, without the security and integrity risks of bypassing the constructor (as built-in serialization does). In fact, a transparent carrier need not do anything special to support externalization; the externalization framework can deconstruct the object using its deconstruction pattern, and reconstruct it using its constructor, which are already public. ... 
 >
