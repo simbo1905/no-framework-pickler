@@ -171,9 +171,6 @@
                         <configuration>
                             <release>21</release>
                             <doclint>none</doclint>
-                            <additionalOptions>
-                                <additionalOption>--no-fonts</additionalOption>
-                            </additionalOptions>
                         </configuration>
                         <executions>
                             <execution>
@@ -213,6 +210,26 @@
                             <publishingServerId>central</publishingServerId>
                             <autoPublish>true</autoPublish>
                             <waitUntil>published</waitUntil>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <id>javadoc-no-fonts</id>
+            <activation>
+                <jdk>[23,)</jdk>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-javadoc-plugin</artifactId>
+                        <version>3.5.0</version>
+                        <configuration>
+                            <additionalOptions>
+                                <additionalOption>--no-fonts</additionalOption>
+                            </additionalOptions>
                         </configuration>
                     </plugin>
                 </plugins>
