@@ -39,6 +39,12 @@ jobs:
         if: steps.mdbook-cache.outputs.cache-hit != 'true'
         run: cargo install mdbook --locked
 
+      - name: Strip GitHub-only blocks
+        run: |
+          for f in $(git ls-files 'docs/*.md'); do
+          awk 'BEGIN{skip=0} /<!-- github-only:start -->/{skip=1; next} /<!-- github-only:end -->/{skip=0; next} skip==0{print}' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+          done
+
       - name: Build the book
         run: mdbook build
 
