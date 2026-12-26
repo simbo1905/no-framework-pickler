@@ -11,7 +11,7 @@
 
     <groupId>io.github.simbo1905</groupId>
     <artifactId>no-framework-pickler</artifactId>
-    <version>0.4.3</version>
+    <version>0.4.4</version>
     <name>No Framework Pickler</name>
 
     <description>
@@ -171,6 +171,9 @@
                         <configuration>
                             <release>21</release>
                             <doclint>none</doclint>
+                            <additionalOptions>
+                                <additionalOption>--no-fonts</additionalOption>
+                            </additionalOptions>
                         </configuration>
                         <executions>
                             <execution>
