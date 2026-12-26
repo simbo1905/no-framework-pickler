@@ -275,6 +275,11 @@ mvn test -Dtest=RefactorTests,MachinaryTests -Djava.util.logging.ConsoleHandler.
 SPDX-FileCopyrightText: 2025 Simon Massey  
 SPDX-License-Identifier: Apache-2.0
 
+## Acknowledgements
+
+This library uses ZigZag-encoded LEB128-64b9B "varint" functionality written by Gil Tene of Azul Systems. The original identical code can be found at [github.com/HdrHistogram/HdrHistogram](https://github.com/HdrHistogram/HdrHistogram/blob/ad76bb512b510a37f6a55fdea32f8f3dd3355771/src/main/java/org/HdrHistogram/ZigZagEncoding.java).
+ZigZagEncoding was released to the public domain under [CC0 1.0 Universal](http://creativecommons.org/publicdomain/zero/1.0/).
+
 ## Augmented Intelligence (AI) Welcomed
 
 AI as **Augmented Intelligence** is most welcome here. Contributions that enhance *human + agent collaboration* are encouraged. If you want to suggest new agent‑workflows, prompt patterns, or improvements in tooling / validation / introspection, please submit amendments to **AGENTS.md** via standalone PRs. 
@@ -284,11 +289,6 @@ When submitting Issues or PRs, please use a "deep research" tool to sanity check
 > "Please review the AGENTS.md, README.md and **/*.md along with this draft PR/Issue and check that it does not have any gaps and why it might be insufficient, incomplete, lacking a concrete example, duplicating prior issues or PRs, or not be aligned with the project goals or non‑goals."
 
 Please attach the output of that model’s review to your Issue or PR.
-
-## Acknowledgements
-
-This library uses ZigZag-encoded LEB128-64b9B "varint" functionality written by Gil Tene of Azul Systems. The original identical code can be found at [github.com/HdrHistogram/HdrHistogram](https://github.com/HdrHistogram/HdrHistogram/blob/ad76bb512b510a37f6a55fdea32f8f3dd3355771/src/main/java/org/HdrHistogram/ZigZagEncoding.java).
-ZigZagEncoding was released to the public domain under [CC0 1.0 Universal](http://creativecommons.org/publicdomain/zero/1.0/).
 
 ## Installation
 
