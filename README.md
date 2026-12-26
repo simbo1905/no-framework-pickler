@@ -9,7 +9,13 @@
 [![AI Skill](https://img.shields.io/badge/AI-Skill-purple)](https://github.com/simbo1905/no-framework-pickler/blob/main/.agents/skills/no-framework-pickler/SKILL.md)
 <!-- github-only:end -->
 
-## Maven coordinates
+## Installation
+
+Released on [Maven Central](https://central.sonatype.com/artifact/io.github.simbo1905/no-framework-pickler).
+The [Central page](https://central.sonatype.com/artifact/io.github.simbo1905/no-framework-pickler/versions)
+lists the snippet for additional build tools; versions are immutable.
+
+**Maven**
 
 ```xml
 <dependency>
@@ -17,6 +23,24 @@
     <artifactId>no-framework-pickler</artifactId>
     <version>0.4.4</version>
 </dependency>
+```
+
+**Gradle (Groovy DSL)**
+
+```groovy
+implementation 'io.github.simbo1905:no-framework-pickler:0.4.4'
+```
+
+**Gradle (Kotlin DSL)**
+
+```kotlin
+implementation("io.github.simbo1905:no-framework-pickler:0.4.4")
+```
+
+**sbt**
+
+```scala
+libraryDependencies += "io.github.simbo1905" % "no-framework-pickler" % "0.4.4"
 ```
 
 No Framework Pickler is a tiny serialization library using modern idiomatic Date Oriented Java to runtime generate elegant, fast, type-safe serializers — perfect for building elegant message protocols for modern Java. 
