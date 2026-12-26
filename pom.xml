@@ -196,7 +196,9 @@
                         </executions>
                         <!-- pinentry-mode loopback is set in ~/.gnupg/gpg.conf; passing it again is rejected by GnuPG 2.5 -->
                         <configuration>
-                            <keyname>263516759355883E094FE5F5F4F665E2E1FA83D0</keyname>
+                            <!-- Key selection comes from the GPG_KEYNAME Actions secret
+                                 (-Dgpg.keyname) in the release workflows; a pom pin would
+                                 take precedence over it on CI, which this profile must not. -->
                         </configuration>
                     </plugin>
                     <plugin>
