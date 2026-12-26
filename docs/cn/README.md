@@ -207,7 +207,7 @@ assertEquals(originalRecord, deserializedRecord);
 您可以使用 `java.util.logging` 框架启用日志记录。有针对 SLF4J 和 Log4j2 的桥接。pickler 测试使用 `java.util.logging.ConsoleHandler` 将消息记录在 `INFO`、`FINE`、`FINER` 和 `FINEST` 级别。您可以通过设置系统属性 `java.util.logging.ConsoleHandler.level` 来启用它。您可以使用以下级别运行单元测试以查看输出:
 
 ```shell
-mvn test -Dtest=RefactorTests,MachinaryTests -java.util.logging.ConsoleHandler.level=FINER
+mvn test -Dtest=RefactorTests,MachinaryTests -Djava.util.logging.ConsoleHandler.level=FINER
 ```
 
 ## 许可证
@@ -228,4 +228,4 @@ AI 作为 **增强智能 (Augmented Intelligence)** 在这里非常受欢迎。�
 ## 致谢
 
 本库使用了 Gil Tene (Azul Systems) 编写的 ZigZag-encoded LEB128-64b9B "varint" 功能。原始实现可见于 [github.com/HdrHistogram/HdrHistogram](https://github.com/HdrHistogram/HdrHistogram/blob/ad76bb512b510a37f6a55fdea32f8f3dd3355771/src/main/java/org/HdrHistogram/ZigZagEncoding.java)。
-ZigZagEncoding 已在 [CC0 1.0 Universal](https://creativecommons.org/public-domain/zero/1.0/) 下发布到公共领域。
+ZigZagEncoding 已在 [CC0 1.0 Universal](http://creativecommons.org/publicdomain/zero/1.0/) 下发布到公共领域。
