@@ -267,3 +267,37 @@ AI 作为 **增强智能 (Augmented Intelligence)** 在这里非常受欢迎。�
 
 本库使用了 Gil Tene (Azul Systems) 编写的 ZigZag-encoded LEB128-64b9B "varint" 功能。原始实现可见于 [github.com/HdrHistogram/HdrHistogram](https://github.com/HdrHistogram/HdrHistogram/blob/ad76bb512b510a37f6a55fdea32f8f3dd3355771/src/main/java/org/HdrHistogram/ZigZagEncoding.java)。
 ZigZagEncoding 已在 [CC0 1.0 Universal](https://creativecommons.org/public-domain/zero/1.0/) 下发布到公共领域。
+
+## 安装 (Installation)
+
+已发布到 [Maven Central](https://central.sonatype.com/artifact/io.github.simbo1905/no-framework-pickler)。
+[Central 页面](https://central.sonatype.com/artifact/io.github.simbo1905/no-framework-pickler/versions)
+列出了其他构建工具的依赖片段；所有版本均不可变。
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>io.github.simbo1905</groupId>
+    <artifactId>no-framework-pickler</artifactId>
+    <version>0.4.4</version>
+</dependency>
+```
+
+**Gradle (Groovy DSL)**
+
+```groovy
+implementation 'io.github.simbo1905:no-framework-pickler:0.4.4'
+```
+
+**Gradle (Kotlin DSL)**
+
+```kotlin
+implementation("io.github.simbo1905:no-framework-pickler:0.4.4")
+```
+
+**sbt**
+
+```scala
+libraryDependencies += "io.github.simbo1905" % "no-framework-pickler" % "0.4.4"
+```
